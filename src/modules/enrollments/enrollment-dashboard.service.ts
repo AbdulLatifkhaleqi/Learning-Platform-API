@@ -19,7 +19,10 @@ export const getEnrollmentDashboard = async (
     throw new AppError("You are not allowed to view this dashboard", 403);
   }
 
-  const courseFilter: Record<string, unknown> = {
+  const courseFilter: {
+    _id: Types.ObjectId;
+    instructor?: Types.ObjectId;
+  } = {
     _id: new Types.ObjectId(courseId),
   };
 
@@ -36,7 +39,12 @@ export const getEnrollmentDashboard = async (
     throw new AppError("Course not found or access denied", 404);
   }
 
-  const [result] = await Enrollment.aggregate([
+  const [result] = await Enrollment.aggregate<{
+    total: number;
+    active: number;
+    completed: number;
+    cancelled: number;
+  }>([
     {
       $match: {
         course: course._id,
@@ -95,6 +103,10 @@ export const getEnrollmentDashboard = async (
       cancelled: stats.cancelled,
       completionRate,
       cancellationRate,
+    },
+    counterIntegrity: {
+      isSynchronized: course.enrollmentCount === stats.total,
+      difference: course.enrollmentCount - stats.total,
     },
   };
 };
