@@ -51,17 +51,16 @@ export const createEnrollment = async (
     throw new AppError("Only students can enroll in courses", 403);
   }
 
+  const courseObjectId = new Types.ObjectId(courseId);
+  const studentObjectId = new Types.ObjectId(requester.userId);
+
   const session = await mongoose.startSession();
 
   try {
-    let createdEnrollment:
-      | Awaited<ReturnType<typeof Enrollment.create>>[number]
-      | undefined;
-
-    await session.withTransaction(async () => {
+    const createdEnrollment = await session.withTransaction(async () => {
       const course = await Course.findOneAndUpdate(
         {
-          _id: new Types.ObjectId(courseId),
+          _id: courseObjectId,
           status: "published",
         },
         {
@@ -85,14 +84,14 @@ export const createEnrollment = async (
         );
       }
 
-      if (course.instructor.toString() === requester.userId) {
+      if (course.instructor.equals(studentObjectId)) {
         throw new AppError("You cannot enroll in your own course", 403);
       }
 
       const [enrollment] = await Enrollment.create(
         [
           {
-            student: new Types.ObjectId(requester.userId),
+            student: studentObjectId,
             course: course._id,
             status: "active",
             enrolledAt: new Date(),
@@ -101,7 +100,11 @@ export const createEnrollment = async (
         { session },
       );
 
-      createdEnrollment = enrollment;
+      if (!enrollment) {
+        throw new AppError("Enrollment creation failed", 500);
+      }
+
+      return enrollment;
     });
 
     if (!createdEnrollment) {
