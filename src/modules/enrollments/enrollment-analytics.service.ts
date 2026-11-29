@@ -21,11 +21,18 @@ export const getEnrollmentAnalytics = async (
   assertValidId(courseId, "course");
   assertValidId(requester.userId, "requester");
 
+  if (period !== "day" && period !== "month") {
+    throw new AppError("Invalid analytics period", 400);
+  }
+
   if (requester.role !== "admin" && requester.role !== "teacher") {
     throw new AppError("You are not allowed to view enrollment analytics", 403);
   }
 
-  const courseFilter: Record<string, unknown> = {
+  const courseFilter: {
+    _id: Types.ObjectId;
+    instructor?: Types.ObjectId;
+  } = {
     _id: new Types.ObjectId(courseId),
   };
 
@@ -39,9 +46,10 @@ export const getEnrollmentAnalytics = async (
     throw new AppError("Course not found or access denied", 404);
   }
 
-  const dateFormat = period === "day" ? "%Y-%m-%d" : "%Y-%m";
-
-  const dateFilter: Record<string, Date> = {};
+  const dateFilter: {
+    $gte?: Date;
+    $lte?: Date;
+  } = {};
 
   if (query.startDate) {
     dateFilter.$gte = new Date(`${query.startDate}T00:00:00.000Z`);
@@ -51,13 +59,18 @@ export const getEnrollmentAnalytics = async (
     dateFilter.$lte = new Date(`${query.endDate}T23:59:59.999Z`);
   }
 
-  const match: Record<string, unknown> = {
+  const match: {
+    course: Types.ObjectId;
+    enrolledAt?: typeof dateFilter;
+  } = {
     course: new Types.ObjectId(courseId),
   };
 
   if (Object.keys(dateFilter).length > 0) {
     match.enrolledAt = dateFilter;
   }
+
+  const dateFormat = period === "day" ? "%Y-%m-%d" : "%Y-%m";
 
   const analytics = await Enrollment.aggregate([
     {
@@ -79,11 +92,16 @@ export const getEnrollmentAnalytics = async (
     },
     {
       $sort: {
-        _id: 1,
+        _id: -1,
       },
     },
     {
       $limit: query.limit,
+    },
+    {
+      $sort: {
+        _id: 1,
+      },
     },
     {
       $project: {
