@@ -3,9 +3,22 @@ import { z } from "zod";
 export const enrollmentAnalyticsQuerySchema = z
   .object({
     startDate: z.iso.date().optional(),
+
     endDate: z.iso.date().optional(),
-    limit: z.coerce.number().int().min(1).max(365).default(90),
+
+    limit: z.preprocess((value) => {
+      if (value === undefined) {
+        return 90;
+      }
+
+      if (typeof value !== "string" || !/^[1-9]\d*$/.test(value)) {
+        return value;
+      }
+
+      return Number(value);
+    }, z.number().int().min(1).max(365)),
   })
+  .strict()
   .refine(
     (data) => {
       if (!data.startDate || !data.endDate) {
