@@ -71,20 +71,37 @@ export const getAllEnrollments: RequestHandler = async (_req, res, next) => {
   }
 };
 
-export const getEnrollmentById = async (enrollmentId: string) => {
-  assertValidId(enrollmentId, "enrollment");
+export const getEnrollmentById: RequestHandler = async (req, res, next) => {
+  try {
+    const { id } = res.locals.validatedParams as EnrollmentIdParams;
+    const auth = getAuthContext(res);
 
-  const enrollment = await Enrollment.findById(enrollmentId)
-    .populate("student", "name email")
-    .populate("course", "title price level status instructor")
-    .lean()
-    .exec();
+    const enrollment = await enrollmentService.getEnrollmentById(id);
 
-  if (!enrollment) {
-    throw new AppError("Enrollment not found", 404);
+    const studentId = String(enrollment.student._id);
+    const course = enrollment.course as unknown as {
+      instructor: Types.ObjectId;
+    };
+
+    if (auth.role === "teacher" && String(course.instructor) !== auth.userId) {
+      throw new AppError("You cannot access this enrollment", 403);
+    }
+
+    if (auth.role === "student" && studentId !== auth.userId) {
+      throw new AppError("You cannot access this enrollment", 403);
+    }
+
+    if (auth.role === "teacher" && String(course.instructor) !== auth.userId) {
+      throw new AppError("You cannot access this enrollment", 403);
+    }
+
+    res.status(200).json({
+      success: true,
+      data: enrollment,
+    });
+  } catch (error) {
+    next(error);
   }
-
-  return enrollment;
 };
 
 export const updateEnrollment: RequestHandler = async (_req, res, next) => {
