@@ -147,55 +147,51 @@ export const getAllEnrollments = async (
   const filter: Record<string, unknown> = {};
 
   if (requester.role === "student") {
+    if (studentId && studentId !== requester.userId) {
+      throw new AppError("You can only access your own enrollments", 403);
+    }
+
     filter.student = new Types.ObjectId(requester.userId);
   }
 
   if (requester.role === "teacher") {
-    const instructorCourses = await Course.find({
+    const courseFilter: Record<string, unknown> = {
       instructor: new Types.ObjectId(requester.userId),
-    })
+    };
+
+    if (courseId !== undefined) {
+      assertValidId(courseId, "course");
+      courseFilter._id = new Types.ObjectId(courseId);
+    }
+
+    const instructorCourses = await Course.find(courseFilter)
       .select("_id")
       .lean()
       .exec();
 
-    const instructorCourseIds = instructorCourses.map((course) => course._id);
+    if (courseId !== undefined && instructorCourses.length === 0) {
+      throw new AppError(
+        "You can only access enrollments for your own courses",
+        403,
+      );
+    }
 
     filter.course = {
-      $in: instructorCourseIds,
+      $in: instructorCourses.map((course) => course._id),
     };
+  }
+
+  if (requester.role === "admin" && courseId !== undefined) {
+    assertValidId(courseId, "course");
+    filter.course = new Types.ObjectId(courseId);
   }
 
   if (studentId !== undefined) {
     assertValidId(studentId, "student");
 
-    if (requester.role === "student" && studentId !== requester.userId) {
-      throw new AppError("You can only access your own enrollments", 403);
+    if (requester.role !== "student") {
+      filter.student = new Types.ObjectId(studentId);
     }
-
-    filter.student = new Types.ObjectId(studentId);
-  }
-
-  if (courseId !== undefined) {
-    assertValidId(courseId, "course");
-
-    if (requester.role === "teacher") {
-      const course = await Course.findOne({
-        _id: new Types.ObjectId(courseId),
-        instructor: new Types.ObjectId(requester.userId),
-      })
-        .select("_id")
-        .lean()
-        .exec();
-
-      if (!course) {
-        throw new AppError(
-          "You can only access enrollments for your own courses",
-          403,
-        );
-      }
-    }
-
-    filter.course = new Types.ObjectId(courseId);
   }
 
   if (status !== undefined) {
