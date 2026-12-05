@@ -4,6 +4,17 @@ import { ENROLLMENT_STATUSES } from "./enrollment.types.js";
 
 const objectIdSchema = z.string().regex(/^[0-9a-fA-F]{24}$/, "Invalid ID");
 
+const positiveIntegerQuerySchema = (defaultValue: number, max: number) =>
+  z.preprocess((value) => {
+    if (value === undefined) return defaultValue;
+
+    if (typeof value !== "string" || !/^[1-9]\d*$/.test(value)) {
+      return value;
+    }
+
+    return Number(value);
+  }, z.number().int().min(1).max(max));
+
 export const enrollmentIdParamsSchema = z
   .object({
     id: objectIdSchema,
@@ -24,9 +35,9 @@ export const updateEnrollmentSchema = z
 
 export const listEnrollmentsQuerySchema = z
   .object({
-    page: z.coerce.number().int().min(1).default(1),
+    page: positiveIntegerQuerySchema(1, 1_000_000),
 
-    limit: z.coerce.number().int().min(1).max(100).default(20),
+    limit: positiveIntegerQuerySchema(20, 100),
 
     studentId: objectIdSchema.optional(),
 
