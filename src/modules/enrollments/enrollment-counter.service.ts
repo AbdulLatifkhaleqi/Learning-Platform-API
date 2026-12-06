@@ -1,9 +1,10 @@
 import mongoose, { Types } from "mongoose";
 
+import { AppError } from "../../utils/AppError.js";
+
 import { assertValidId } from "../../utils/assert-valida-id.js";
 import { Course } from "../courses/course.model.js";
 import { Enrollment } from "./enrollment.model.js";
-import { AppError } from "../../utils/AppError.js";
 
 export const reconcileEnrollmentCount = async (courseId: string) => {
   assertValidId(courseId, "course");
