@@ -48,6 +48,7 @@ enrollmentRoutes.get("/courses/:courseId/stats", getEnrollmentStatsController);
 
 enrollmentRoutes.get(
   "/courses/:courseId/analytics/:period",
+  validate(enrollmentAnalyticsParamsSchema, "params"),
   validate(enrollmentAnalyticsQuerySchema, "query"),
   getEnrollmentAnalyticsController,
 );
