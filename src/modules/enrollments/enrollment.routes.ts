@@ -9,7 +9,6 @@ import {
 } from "./enrollment.controller.js";
 
 import { authenticate } from "../auth/auth.middleware.js";
-import { validate } from "./enrollment.middleware.js";
 
 import {
   createEnrollmentSchema,
@@ -23,6 +22,7 @@ import { getEnrollmentAnalyticsController } from "./enrollment-analytics.control
 import { enrollmentAnalyticsQuerySchema } from "./enrollment-analytics.validation.js";
 import { getEnrollmentDashboardController } from "./enrollment-dashboard.controller.js";
 import { reconcileEnrollmentCountController } from "./enrollment-counter.controller.js";
+import { validate } from "../users/user.middleware.js";
 
 const enrollmentRoutes = Router();
 
