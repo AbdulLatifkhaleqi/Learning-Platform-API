@@ -36,3 +36,18 @@ export const enrollmentAnalyticsQuerySchema = z
 export type EnrollmentAnalyticsQuery = z.infer<
   typeof enrollmentAnalyticsQuerySchema
 >;
+
+const objectIdSchema = z
+  .string()
+  .regex(/^[0-9a-fA-F]{24}$/, "Invalid course ID");
+
+export const enrollmentAnalyticsParamsSchema = z
+  .object({
+    courseId: objectIdSchema,
+    period: z.enum(["day", "month"]),
+  })
+  .strict();
+
+export type EnrollmentAnalyticsParams = z.infer<
+  typeof enrollmentAnalyticsParamsSchema
+>;
