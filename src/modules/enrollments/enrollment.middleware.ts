@@ -1,1 +1,1 @@
-export { validate } from "../users/user.middleware.js";
+import { validate } from "../../middlewares/validate.middleware.js";
