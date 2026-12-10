@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
-import { getEnrollmentStats } from "./enrollment-stats.service.js";
+
 import { AppError } from "../../utils/AppError.js";
+import { getEnrollmentStats } from "./enrollment-stats.service.js";
 
 export const getEnrollmentStatsController = async (
   req: Request,
