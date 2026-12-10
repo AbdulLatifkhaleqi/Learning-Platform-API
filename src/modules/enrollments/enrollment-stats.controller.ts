@@ -1,21 +1,17 @@
-import type { Request, Response, NextFunction } from "express";
+import type { RequestHandler } from "express";
 
-import { AppError } from "../../utils/AppError.js";
 import { getEnrollmentStats } from "./enrollment-stats.service.js";
+import type { CourseIdParams } from "./enrollment.validation.js";
 
-export const getEnrollmentStatsController = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
+export const getEnrollmentStatsController: RequestHandler = async (
+  req,
+  res,
+  next,
 ) => {
   try {
+    const { courseId } = res.locals.validatedParams as CourseIdParams;
+
     const auth = res.locals.auth;
-
-    const { courseId } = req.params;
-
-    if (typeof courseId !== "string") {
-      throw new AppError("Invalid course ID", 400);
-    }
 
     const stats = await getEnrollmentStats(courseId, {
       userId: auth.userId,

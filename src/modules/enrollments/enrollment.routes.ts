@@ -16,6 +16,7 @@ import {
 import { authenticate } from "../auth/auth.middleware.js";
 
 import {
+  courseIdParamsSchema,
   createEnrollmentSchema,
   enrollmentIdParamsSchema,
   listEnrollmentsQuerySchema,
@@ -44,7 +45,11 @@ enrollmentRoutes.get(
   getEnrollmentDashboardController,
 );
 
-enrollmentRoutes.get("/courses/:courseId/stats", getEnrollmentStatsController);
+enrollmentRoutes.get(
+  "/courses/:courseId/stats",
+  validate(courseIdParamsSchema, "params"),
+  getEnrollmentStatsController,
+);
 
 enrollmentRoutes.get(
   "/courses/:courseId/analytics/:period",

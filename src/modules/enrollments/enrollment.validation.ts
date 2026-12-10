@@ -56,3 +56,11 @@ export type UpdateEnrollmentBody = z.infer<typeof updateEnrollmentSchema>;
 export type EnrollmentIdParams = z.infer<typeof enrollmentIdParamsSchema>;
 
 export type ListEnrollmentsQuery = z.infer<typeof listEnrollmentsQuerySchema>;
+
+export const courseIdParamsSchema = z
+  .object({
+    courseId: objectIdSchema,
+  })
+  .strict();
+
+export type CourseIdParams = z.infer<typeof courseIdParamsSchema>;
