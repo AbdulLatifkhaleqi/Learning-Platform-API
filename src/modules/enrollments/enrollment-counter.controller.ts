@@ -1,18 +1,16 @@
-import type { Request, Response, NextFunction } from "express";
-import { AppError } from "../../utils/AppError.js";
-import { reconcileEnrollmentCount } from "./enrollment-counter.service.js";
+import type { RequestHandler } from "express";
 
-export const reconcileEnrollmentCountController = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
+import type { CourseIdParams } from "./enrollment.validation.js";
+import { reconcileEnrollmentCount } from "./enrollment-counter.service.js";
+import { AppError } from "../../utils/AppError.js";
+
+export const reconcileEnrollmentCountController: RequestHandler = async (
+  req,
+  res,
+  next,
 ) => {
   try {
-    const { courseId } = req.params;
-
-    if (typeof courseId !== "string") {
-      throw new AppError("Invalid course ID", 400);
-    }
+    const { courseId } = res.locals.validatedParams as CourseIdParams;
 
     const auth = res.locals.auth;
 
