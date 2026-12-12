@@ -1,13 +1,28 @@
 import mongoose, { Types } from "mongoose";
 
 import { AppError } from "../../utils/AppError.js";
-
 import { assertValidId } from "../../utils/assert-valida-id.js";
 import { Course } from "../courses/course.model.js";
 import { Enrollment } from "./enrollment.model.js";
 
-export const reconcileEnrollmentCount = async (courseId: string) => {
+type ReconcileRequester = {
+  userId: string;
+  role: "student" | "teacher" | "admin";
+};
+
+export const reconcileEnrollmentCount = async (
+  courseId: string,
+  requester: ReconcileRequester,
+) => {
   assertValidId(courseId, "course");
+  assertValidId(requester.userId, "requester");
+
+  if (requester.role !== "admin") {
+    throw new AppError(
+      "Only administrators can reconcile enrollment counts",
+      403,
+    );
+  }
 
   const objectId = new Types.ObjectId(courseId);
   const session = await mongoose.startSession();
