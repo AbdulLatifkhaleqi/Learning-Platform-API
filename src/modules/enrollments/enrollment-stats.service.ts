@@ -1,4 +1,5 @@
 import { Types } from "mongoose";
+
 import { Enrollment } from "./enrollment.model.js";
 import { AppError } from "../../utils/AppError.js";
 import { Course } from "../courses/course.model.js";
@@ -21,27 +22,31 @@ export const getEnrollmentStats = async (
     );
   }
 
-  const match: Record<string, unknown> = {
-    course: new Types.ObjectId(courseId),
+  const courseFilter: {
+    _id: Types.ObjectId;
+    instructor?: Types.ObjectId;
+  } = {
+    _id: new Types.ObjectId(courseId),
   };
 
   if (requester.role === "teacher") {
-    const course = await Course.findOne({
-      _id: new Types.ObjectId(courseId),
-      instructor: new Types.ObjectId(requester.userId),
-    })
-      .select("_id")
-      .lean()
-      .exec();
-
-    if (!course) {
-      throw new AppError("Course not found or access denied", 404);
-    }
+    courseFilter.instructor = new Types.ObjectId(requester.userId);
   }
 
-  const [stats] = await Enrollment.aggregate([
+  const course = await Course.findOne(courseFilter).select("_id").lean().exec();
+
+  if (!course) {
+    throw new AppError("Course not found or access denied", 404);
+  }
+
+  const results = await Enrollment.aggregate<{
+    _id: "active" | "completed" | "cancelled";
+    count: number;
+  }>([
     {
-      $match: match,
+      $match: {
+        course: course._id,
+      },
     },
     {
       $group: {
@@ -57,28 +62,13 @@ export const getEnrollmentStats = async (
     cancelled: 0,
   };
 
-  // Aggregate returns only statuses that have records.
-  const results = await Enrollment.aggregate([
-    {
-      $match: match,
-    },
-    {
-      $group: {
-        _id: "$status",
-        count: { $sum: 1 },
-      },
-    },
-  ]);
-
   for (const result of results) {
-    if (result._id in counts) {
-      counts[result._id as keyof typeof counts] = result.count;
-    }
+    counts[result._id] = result.count;
   }
 
   return {
-    courseId,
-    total: Object.values(counts).reduce((total, count) => total + count, 0),
+    courseId: course._id.toString(),
+    total: counts.active + counts.completed + counts.cancelled,
     ...counts,
   };
 };
