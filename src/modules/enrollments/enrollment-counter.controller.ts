@@ -21,7 +21,10 @@ export const reconcileEnrollmentCountController: RequestHandler = async (
       );
     }
 
-    const result = await reconcileEnrollmentCount(courseId);
+    const result = await reconcileEnrollmentCount(courseId, {
+      userId: auth.userId,
+      role: auth.role,
+    });
 
     return res.status(200).json({
       success: true,
