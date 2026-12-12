@@ -1,8 +1,8 @@
 import type { RequestHandler } from "express";
 
+import { AppError } from "../../utils/AppError.js";
 import type { CourseIdParams } from "./enrollment.validation.js";
 import { reconcileEnrollmentCount } from "./enrollment-counter.service.js";
-import { AppError } from "../../utils/AppError.js";
 
 export const reconcileEnrollmentCountController: RequestHandler = async (
   req,
