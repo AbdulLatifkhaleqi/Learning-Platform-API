@@ -1,5 +1,8 @@
 import { Router } from "express";
 
+import { validate } from "./course.middleware.js";
+import { authenticate, requireRole } from "../auth/auth.middleware.js";
+
 import {
   archiveCourse,
   createCourse,
@@ -10,9 +13,6 @@ import {
   publishCourse,
   updateCourse,
 } from "./course.controller.js";
-
-import { validate } from "./course.middleware.js";
-import { authenticate, requireRole } from "../auth/auth.middleware.js";
 
 import {
   createCourseSchema,
