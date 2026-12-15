@@ -1,7 +1,7 @@
 import { Types } from "mongoose";
 
-import { Enrollment } from "./enrollment.model.js";
 import { AppError } from "../../utils/AppError.js";
+import { Enrollment } from "./enrollment.model.js";
 import { Course } from "../courses/course.model.js";
 import { assertValidId } from "../../utils/assert-valida-id.js";
 
