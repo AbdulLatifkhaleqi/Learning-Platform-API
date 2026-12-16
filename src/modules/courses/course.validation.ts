@@ -28,15 +28,6 @@ export const courseIdParamsSchema = z
   })
   .strict();
 
-export const createCourseSchema = z
-  .object({
-    title: titleSchema,
-    description: descriptionSchema,
-    price: priceSchema,
-    level: z.enum(COURSE_LEVELS),
-  })
-  .strict();
-
 export const updateCourseSchema = z
   .object({
     title: z.string().trim().min(3).max(120).optional(),
@@ -48,6 +39,15 @@ export const updateCourseSchema = z
   .refine((data) => Object.keys(data).length > 0, {
     message: "At least one field must be provided",
   });
+
+export const createCourseSchema = z
+  .object({
+    title: titleSchema,
+    description: descriptionSchema,
+    price: priceSchema,
+    level: z.enum(COURSE_LEVELS),
+  })
+  .strict();
 
 export const listCoursesQuerySchema = z
   .object({
