@@ -1,5 +1,7 @@
 import { Router } from "express";
 
+import { validate } from "./user.middleware.js";
+
 import {
   createUser,
   getAllUsers,
@@ -7,8 +9,6 @@ import {
   getUserById,
   updateUser,
 } from "./user.controller.js";
-
-import { validate } from "./user.middleware.js";
 
 import {
   listUsersQuerySchema,
