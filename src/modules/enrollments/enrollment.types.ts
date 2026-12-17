@@ -22,3 +22,12 @@ export interface ListEnrollmentsInput {
   status?: EnrollmentStatus | undefined;
   sortOrder: "asc" | "desc";
 }
+
+export interface ListEnrollmentsInput {
+  page: number;
+  limit: number;
+  studentId?: string;
+  courseId?: string;
+  status?: EnrollmentStatus;
+  sortOrder: "asc" | "desc";
+}
