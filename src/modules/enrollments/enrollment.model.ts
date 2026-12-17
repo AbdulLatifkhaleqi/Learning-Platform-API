@@ -47,17 +47,28 @@ const enrollmentSchema = new Schema(
   },
 );
 
-enrollmentSchema.index({
-  course: 1,
-  enrolledAt: 1,
-});
-enrollmentSchema.index({ student: 1, course: 1 }, { unique: true });
-enrollmentSchema.index({ student: 1, status: 1, createdAt: -1 });
-enrollmentSchema.index({ course: 1, status: 1, createdAt: -1 });
-enrollmentSchema.index({
-  course: 1,
-  enrolledAt: 1,
-});
+enrollmentSchema.index(
+  { course: 1, enrolledAt: 1 },
+  { name: "course_enrolledAt_idx" },
+);
+
+enrollmentSchema.index(
+  { student: 1, course: 1 },
+  {
+    unique: true,
+    name: "student_course_unique_idx",
+  },
+);
+
+enrollmentSchema.index(
+  { student: 1, status: 1, createdAt: -1 },
+  { name: "student_status_createdAt_idx" },
+);
+
+enrollmentSchema.index(
+  { course: 1, status: 1, createdAt: -1 },
+  { name: "course_status_createdAt_idx" },
+);
 
 export type EnrollmentDocument = InferSchemaType<typeof enrollmentSchema>;
 
