@@ -6,12 +6,12 @@ export const ENROLLMENT_STATUSES = [
 
 export type EnrollmentStatus = (typeof ENROLLMENT_STATUSES)[number];
 
-export interface CreateEnrollmentInput {
-  courseId: string;
-}
-
 export interface UpdateEnrollmentInput {
   status: EnrollmentStatus;
+}
+
+export interface CreateEnrollmentInput {
+  courseId: string;
 }
 
 export interface ListEnrollmentsInput {
