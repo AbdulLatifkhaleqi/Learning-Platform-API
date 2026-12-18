@@ -1,9 +1,8 @@
 import type { RequestHandler } from "express";
 import { Types } from "mongoose";
 
-import * as enrollmentService from "./enrollment.service.js";
 import { AppError } from "../../utils/AppError.js";
-import { Enrollment } from "./enrollment.model.js";
+import * as enrollmentService from "./enrollment.service.js";
 
 import type {
   CreateEnrollmentBody,
